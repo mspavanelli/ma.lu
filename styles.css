@@ -30,6 +30,17 @@ body {
     linear-gradient(135deg, #fffdf8 0%, #f6e6d2 100%);
 }
 
+body.is-locked {
+  overflow: hidden;
+}
+
+body.is-locked main,
+body.is-locked .topbar {
+  filter: blur(8px);
+  pointer-events: none;
+  user-select: none;
+}
+
 a {
   color: inherit;
 }
@@ -683,6 +694,109 @@ main {
   pointer-events: none;
 }
 
+.gate {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  padding: 18px;
+  background:
+    radial-gradient(circle at 22% 18%, rgba(255, 212, 71, 0.72), transparent 18rem),
+    radial-gradient(circle at 82% 16%, rgba(226, 27, 45, 0.36), transparent 18rem),
+    rgba(21, 18, 15, 0.72);
+}
+
+.gate.is-unlocked {
+  display: none;
+}
+
+.gate-card {
+  width: min(760px, 100%);
+  padding: clamp(24px, 5vw, 54px);
+  border: 3px solid var(--ink);
+  border-radius: var(--radius);
+  background: var(--paper);
+  box-shadow: 10px 10px 0 var(--ink);
+}
+
+.gate-card h1 {
+  margin: 0;
+  font-family: "Bebas Neue", Impact, sans-serif;
+  font-size: clamp(3.2rem, 8vw, 6.8rem);
+  line-height: 0.86;
+  text-transform: uppercase;
+}
+
+.gate-question {
+  margin: 22px 0;
+  padding: 18px;
+  border: 2px solid var(--ink);
+  border-radius: var(--radius);
+  background: white;
+  font-size: clamp(1.1rem, 2.2vw, 1.38rem);
+  font-weight: 900;
+  line-height: 1.45;
+}
+
+.gate-form label {
+  display: block;
+  margin-bottom: 8px;
+  font-weight: 900;
+  text-transform: uppercase;
+}
+
+.gate-input-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 12px;
+}
+
+.gate-input-row input {
+  min-height: 52px;
+  width: 100%;
+  padding: 0 14px;
+  border: 2px solid var(--ink);
+  border-radius: var(--radius);
+  background: white;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 800;
+}
+
+.gate-feedback {
+  min-height: 24px;
+  margin: 12px 0 0;
+  color: var(--red);
+  font-weight: 900;
+}
+
+.gate-feedback.is-ok {
+  color: var(--green);
+}
+
+.gate-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 22px;
+  color: rgba(21, 18, 15, 0.72);
+  font-weight: 800;
+}
+
+.gate-link {
+  padding: 0;
+  border: 0;
+  color: var(--blue);
+  background: transparent;
+  cursor: pointer;
+  font-weight: 900;
+  text-decoration: underline;
+  text-transform: uppercase;
+}
+
 .radio-grid article {
   display: grid;
   gap: 14px;
@@ -904,5 +1018,9 @@ main {
 
   .button {
     width: 100%;
+  }
+
+  .gate-input-row {
+    grid-template-columns: 1fr;
   }
 }

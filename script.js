@@ -71,11 +71,55 @@ const tickleProtocols = [
   "Nivel avancado: cocegas com timing de guitarrista, mas sempre com consentimento explicito."
 ];
 
+const gateQuestions = [
+  {
+    question: "Onde Luiza e Matheus tiveram o primeiro encontro com salada compartilhada?",
+    answers: ["mug.sp", "mug", "mug sp"]
+  },
+  {
+    question: "Qual sobremesa Luiza comeu no primeiro encontro?",
+    answers: ["banoffee", "banofe", "banoffe"]
+  },
+  {
+    question: "Depois do cafe no MAC USP, por qual parque eles passearam?",
+    answers: ["ibirapuera", "parque ibirapuera", "ibira"]
+  },
+  {
+    question: "Qual academia Matheus e Luiza passaram a frequentar juntos?",
+    answers: ["smartfit", "smart fit"]
+  },
+  {
+    question: "De qual banda eles foram a um show cover juntos?",
+    answers: ["queen"]
+  },
+  {
+    question: "Em que mes de 2026 Matheus conheceu Luiza e tudo virou de cabeca para baixo?",
+    answers: ["abril", "abril de 2026", "04/2026", "4/2026"]
+  },
+  {
+    question: "Qual instrumento Matheus toca para aumentar o carisma?",
+    answers: ["violao", "violão"]
+  },
+  {
+    question: "Qual e o nome do amigo de Matheus que trabalha no Nubank?",
+    answers: ["bruno"]
+  },
+  {
+    question: "Para qual pais Matheus viajou com um amigo em 2025?",
+    answers: ["peru"]
+  },
+  {
+    question: "Qual evento musical une a pagina de convencimento e a banda que canta Bohemian Rhapsody?",
+    answers: ["queen", "show do queen", "cover do queen", "show cover do queen"]
+  }
+];
+
 const $ = (selector, scope = document) => scope.querySelector(selector);
 const $$ = (selector, scope = document) => [...scope.querySelectorAll(selector)];
 
 const toast = $("#toast");
 let toastTimer;
+let currentGateQuestion;
 
 function showToast(message) {
   toast.textContent = message;
@@ -93,11 +137,81 @@ function setPageFromHash() {
   document.title = `${page.dataset.pageTitle || "Site"} | Matheus para Luiza`;
   $("#main-nav").classList.remove("is-open");
   $(".menu-toggle").setAttribute("aria-expanded", "false");
-  window.scrollTo({ top: 0, behavior: "instant" });
+  window.scrollTo({ top: 0, behavior: "auto" });
 }
 
 function randomItem(list) {
   return list[Math.floor(Math.random() * list.length)];
+}
+
+function normalizeAnswer(value) {
+  return value
+    .trim()
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9.\/]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function pickGateQuestion() {
+  currentGateQuestion = randomItem(gateQuestions);
+  $("#gate-question").textContent = currentGateQuestion.question;
+  $("#gate-password").value = "";
+  $("#gate-feedback").textContent = "";
+  $("#gate-feedback").classList.remove("is-ok");
+  $("#gate-password").focus();
+}
+
+function unlockGate() {
+  $("#gate-feedback").textContent = "Acesso liberado. Bem-vinda ao dossie.";
+  $("#gate-feedback").classList.add("is-ok");
+  document.body.classList.remove("is-locked");
+  $("#gate").classList.add("is-unlocked");
+  showToast("Login romantico aprovado.");
+  launchConfetti();
+}
+
+function setupGate() {
+  pickGateQuestion();
+
+  $("#gate-form").addEventListener("submit", (event) => {
+    event.preventDefault();
+    const guess = normalizeAnswer($("#gate-password").value);
+    const isCorrect = currentGateQuestion.answers.map(normalizeAnswer).includes(guess);
+
+    if (isCorrect) {
+      unlockGate();
+      return;
+    }
+
+    $("#gate-feedback").textContent = "Senha incorreta. Dica: a resposta esta escondida na historia deles.";
+    $("#gate-feedback").classList.remove("is-ok");
+    $(".gate-card").classList.remove("shake");
+    void $(".gate-card").offsetWidth;
+    $(".gate-card").classList.add("shake");
+  });
+
+  $("[data-new-gate-question]").addEventListener("click", pickGateQuestion);
+
+  document.addEventListener("keydown", (event) => {
+    if (!document.body.classList.contains("is-locked") || event.key !== "Tab") {
+      return;
+    }
+
+    const focusable = $$("#gate button, #gate input").filter((element) => !element.disabled);
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first.focus();
+    }
+  });
 }
 
 function updateCharm(modeName) {
@@ -183,12 +297,13 @@ function moveRunner(button) {
   const maxY = Math.max(0, window.innerHeight - button.offsetHeight - 60);
   button.style.position = "fixed";
   button.style.left = `${30 + Math.random() * maxX}px`;
-  button.style.top = `${80 + Math.random() * (maxY - 80)}px`;
+  button.style.top = `${80 + Math.random() * Math.max(0, maxY - 80)}px`;
   showToast("Opcao temporariamente indisponivel por excesso de suspense.");
 }
 
 window.addEventListener("hashchange", setPageFromHash);
 window.addEventListener("DOMContentLoaded", () => {
+  setupGate();
   setPageFromHash();
 
   $(".menu-toggle").addEventListener("click", () => {

@@ -10,7 +10,27 @@
     <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;600;700;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="styles.css">
   </head>
-  <body>
+  <body class="is-locked">
+    <section id="gate" class="gate" aria-labelledby="gate-title" aria-modal="true" role="dialog">
+      <div class="gate-card">
+        <p class="eyebrow">Acesso exclusivo</p>
+        <h1 id="gate-title">Prove que voce conhece a lore Luiza + Matheus</h1>
+        <p id="gate-question" class="gate-question">Carregando pergunta...</p>
+        <form id="gate-form" class="gate-form">
+          <label for="gate-password">Senha da rodada</label>
+          <div class="gate-input-row">
+            <input id="gate-password" name="password" type="text" autocomplete="off" placeholder="Digite a resposta">
+            <button class="button primary" type="submit">Entrar</button>
+          </div>
+          <p id="gate-feedback" class="gate-feedback" aria-live="polite"></p>
+        </form>
+        <div class="gate-actions">
+          <button type="button" class="gate-link" data-new-gate-question>Trocar pergunta</button>
+          <span>Senha nova a cada acesso ao site.</span>
+        </div>
+      </div>
+    </section>
+
     <header class="topbar">
       <a class="brand" href="#home" aria-label="Voltar para a capa">
         <span class="brand-mark">MP</span>
